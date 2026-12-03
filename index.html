@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Find X,Y</title>
+    <style>
+      html,body{
+        background: #000;
+        font-family: monospace;
+        color: #fff;
+        overflow: hidden;
+      }
+      #header{
+        height: 40px;
+        background: linear-gradient(90deg,#204,#048,#402);
+        text-align: center;
+        font-size: 34px;
+        text-shadow: #fff 0px 0px 5px;
+      }
+      #headerText{
+        transform: scaleX(1.5);
+        display: inline-block;
+      }
+      input[type=text]:focus{
+        outline: none;
+      }
+      input[type=text]{
+        border-radius: 5px;
+        font-size: 32px;
+        width: 500px;
+        border: 1px solid #4f84;
+        background: #000;
+        padding-left: 20px;
+        padding-right: 20px;
+        color: #fa1;
+      }
+      .inputContainer{
+        width: 550px;
+        color: #fc0;
+        left: 50%;
+        position: absolute;
+        top: 150px;
+        transform: translate(-50%, -50%);
+        font-size: 24px;
+        text-align: left;
+      }
+      .main{
+        text-align: center;
+        background: #112;
+        height: calc(100vh - 40px);
+      }
+      #outputContainer{
+        padding: 20px;
+        display: none;
+        width: 550px;
+        color: #488;
+        left: 50%;
+        box-sizing: border-box;
+        border: 1px solid red;
+        position: absolute;
+        top: calc(50% + 0px);
+        transform: translate(-50%, -50%);
+        font-size: 24px;
+        text-align: left;
+        white-space: pre;
+        pre:
+        border-radius: 5px;
+        background: #000;
+        border: 1px solid #ff03;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header">
+      <span id="headerText">find x & y</span>
+    </div>
+    <div class="main">
+      <div class="inputContainer">
+        enter an equation with x & y<br>
+        <input
+          autofocus
+          id="inputField"
+          oninput="process()"
+          type="text"
+          placeholder="example  x*2+y = y**2+3"
+        >
+      </div>
+    </div>
+    <div id="outputContainer"></div>
+    <script>
+      var inputVal = document.querySelector('#inputField')
+      var outputContainer = document.querySelector('#outputContainer')
+      
+      const process = () => {
+        eq = inputVal.value
+        if(origin != 'null'){
+          if(eq){
+            history.replaceState('','',`/?eq=${eq}`)
+          }else{
+            history.replaceState('','','')
+          }
+        }
+        var ans
+        if((ans = FindX(eq, false)).result == 'nosol'){
+          // swapping
+          ans = FindX(eq, true)
+        }
+        if(ans.result == 'solved'){
+          console.log(ans)
+          outputContainer.innerHTML = ans.ans
+          var can = document.createElement('canvas')
+          var ctx = can.getContext('2d')
+          var w = can.width = 600
+          var h = can.height = 400
+          can.style.width = w + 'px'
+          can.style.height = h + 'px'
+          //can.style.border = '1px solid red'
+          can.style.position = 'absolute'
+          can.style.left = '50%'
+          can.style.marginTop = '40px'
+          can.style.transform = 'translateX(-50%)'
+          ctx.fillStyle = '#000'
+          
+          var t = 0
+          var S = Math.sin
+          var C = Math.cos
+          const Draw = () => {
+            var w = can.width
+            var h = can.height
+            ctx.fillStyle = '#000'
+            ctx.fillRect(0,0,w,h)
+            
+            ctx.lineWidth = 1
+            ctx.fillStyle = '#cff'
+            ctx.textAlign = 'center'
+            var fs = 12
+            ctx.font = fs + 'px monospace'
+            var res = 20
+            var ofx = Math.min(20, Math.max(-20, (S(t/2) * 16)))/8
+            var ofy = Math.min(20, Math.max(-20, (C(t/2) * 16)))/8
+            var X = -15*res
+            var Y = -10*res
+            ctx.strokeStyle = '#ff0'
+            ctx.beginPath()
+            ctx.lineTo(w+X+ofx*res, 0)
+            ctx.lineTo(w+X+ofx*res, h)
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.lineTo(0, h+Y+ofy*res)
+            ctx.lineTo(w, h+Y+ofy*res)
+            ctx.stroke()
+            ctx.strokeStyle = '#fff4'
+            for(var i = 0; i < w; i ++){
+              X = i*res + ((ofx+1e8)%1) * res
+              Y = i*res + ((ofy+1e8)%1) * res
+              
+              ctx.beginPath()
+              ctx.lineTo(X, 0)
+              ctx.lineTo(X, h)
+              ctx.stroke()
+              
+              ctx.beginPath()
+              ctx.lineTo(0, Y)
+              ctx.lineTo(w, Y)
+              ctx.stroke()
+
+              if(!((i+0)%5)) {
+                ctx.fillText(i-15-Math.round(ofx-.5), X, h-fs*1.33)
+              }
+              if(!((i+0)%5)) {
+                ctx.fillText(i-10+Math.round(ofy+.5), fs, Y-fs*1.33)
+              }
+            }
+            t += 1/60
+            requestAnimationFrame(Draw)
+          }
+          Draw()
+          outputContainer.appendChild(can)
+          outputContainer.style.display = 'inline-block'
+          outputContainer.style.height = '500px'
+        }else{
+          outputContainer.style.display = 'none'
+        }
+      }
+      
+      const FindX = (eq, swap=false) => {
+        eq = eq.replaceAll('X', 'x')
+        var parts = eq.split('=')
+        var ans
+        if(parts.length == 2 && parts[0].length && parts[1].length){
+          if(swap){
+            var tmp = parts[0]
+            parts[0] = parts[1]
+            parts[1] = tmp
+          }
+          var left, right
+          const E = (x, y) => {
+            if(parts[0].indexOf('x') != -1){
+               parts[0] = parts[0].replaceAll('x', x)
+            }
+            if(parts[1].indexOf('x') != -1){
+               parts[1] = parts[1].replaceAll('x', x)
+            }
+            if(parts[0].indexOf('y') != -1){
+               parts[0] = parts[0].replaceAll('y', y)
+            }
+            if(parts[1].indexOf('y') != -1){
+               parts[1] = parts[1].replaceAll('y', y)
+            }
+            //console.log(parts)
+            left = eval(parts[0])
+            right= eval(parts[1])
+            //return { ans: Math.round(eval(x)*1e8)/1e8,
+            //        diff: left - right}
+            return { ans: '',
+                    diff: ''}
+          }
+          var tx = 1e11, ty = 0
+          var ct = 0, a = {ans: '', diff: ''}
+          var solved, ov=0, b = 1e20, ct2 = 0
+          var ls1 = false, ls2 = true
+          do{
+            a = E(`(${tx})`, `(${ty})`)
+            solved = true//Math.abs(a.ans) < 1e11 && !isNaN(a.diff) && !(Math.round(a.diff*1e11)/1e11)
+            if(!solved){
+              if(0)console.log(
+`    tx: ${tx}
+     b: ${b}
+  diff: ${a.diff}
+    ct: ${ct}
+   ct2: ${ct2}
+`)
+              tx += a.diff > 0 ? -b : b
+              ls1 = a.diff > 0
+              if(ls2 != ls1){
+                b/=2
+                ct2++
+              }else{
+                ls2 = ls1
+                ct2 = 0
+              }
+            }
+            ct++
+          }while(!solved && ct < 1e3);
+          var exact, eq = inputVal.value
+          if(solved) {
+            a.result = 'solved'
+            ans = Math.round(a.ans*1e7)/1e7
+            exact = Math.round(a.ans*1e7)/1e7 == a.ans ? '' : '~'
+            //ans = 'solved: ' + a.ans
+            //console.log(ans)
+            ans = `<span style="">  equation: ${eq}</span>
+<span style="color: #ff08;">reciprocal: x = ${exact}${Math.round((1/ans)*1e6)/1e6}</span>
+<span style="color: #ff0;">    answer: x = ${exact}${ans} </span>          
+`          
+          }else{
+            a.result = 'nosol'
+            ans = `<span style="">  equation: ${eq}</span>
+<span style="color: #ff0;">    answer: no solution</span>`
+          
+          }
+          //ans = a.ans+ ' :  ' + a.diff
+        }else{
+          ans = ''
+        }
+        return { ans, result: a ? a.result : ''}
+      }
+      
+      var l
+      if((l=location.href.split('eq=')).length>1){
+        inputVal.value = decodeURIComponent(l[1])
+        process()
+      }
+    </script>
+  </body>
+</html>
