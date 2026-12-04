@@ -122,7 +122,7 @@
           }
         }else{
           var tAns, tAns, a=[], solved = false
-          for(var m = -10; m<10; m++){
+          for(var m = -20; m<20; m+=.1){
             tAns = FindX(eq, false, m)
             if(tAns.result == 'nosol'){
               // swapping
@@ -208,14 +208,14 @@
               var cw = cursor.width * cursorMag
               var ch = cursor.height * cursorMag
               ctx.drawImage(cursor,
-                  (15+ans.ansX)*res + ofx * res - cw/2,
-                  (10-ans.ansY)*res + ofy * res - ch/2,
+                  (16.555+ans.ansX)*res + ofx * res - cw/2,
+                  (11.555-ans.ansY)*res + ofy * res - ch/2,
                   cw, ch)
               
               ctx.beginPath()
               a.map((v, i) => {
-                X = (15+v.x)*res + ofx * res - cw/2
-                Y = (10+v.y)*res + ofy * res - ch/2
+                X = (16.555+v.x)*res + ofx * res - cw/2
+                Y = (11.555+v.y)*res + ofy * res - ch/2
                 ctx.lineTo(X, Y)
               })
               ctx.strokeStyle = '#f00'
@@ -228,7 +228,6 @@
             outputContainer.appendChild(can)
             outputContainer.style.display = 'inline-block'
             outputContainer.style.height = '500px'
-            console.log('hm')
           }else{
             outputContainer.style.display = 'none'
           }
@@ -272,13 +271,13 @@
             //        diff: '',
             //        answerNumeric: ''}
           }
-          var tx = 1e11, ty = yVal
+          var tx = 1e10, ty = yVal
           var ct = 0, a = {ansX: '', diff: ''}
-          var solved, ov=0, b = 1e20, ct2 = 0
+          var solved, ov=0, b = 1e10, ct2 = 0
           var ls1 = false, ls2 = true
           do{
             a = E(`(${tx})`, `(${ty})`)
-            solved = Math.abs(a.ansX) < 1e11 && !isNaN(a.diff) && !(Math.round(a.diff*1e11)/1e11)
+            solved = Math.abs(a.ansX) < 1e10 && !isNaN(a.diff) && !(Math.round(a.diff*1e10)/1e10)
             if(!solved){
               if(0)console.log(
 `    tx: ${tx}
@@ -290,7 +289,7 @@
               tx += a.diff > 0 ? -b : b
               ls1 = a.diff > 0
               if(ls2 != ls1){
-                b/=2
+                b/=10
                 ct2++
               }else{
                 ls2 = ls1
@@ -298,7 +297,7 @@
               }
             }
             ct++
-          }while(!solved && ct < 1e3);
+          }while(!solved && ct < 250);
           var exact, eq = inputVal.value
           if(solved) {
             a.result = 'solved'
