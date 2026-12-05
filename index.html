@@ -113,33 +113,9 @@
             // swapping
             ans = FindX(eq, true)
           }
-          if(ans.solved){
-            outputContainer.innerHTML = ans.ans
-            outputContainer.style.display = 'inline-block'
-            outputContainer.style.height = '500px'
-          }else{
-            outputContainer.style.display = 'none'
-          }
-        }else{
-          var tAns, tAns, a=[], solved = false
-          for(var m = -20; m<20; m+=.1){
-            tAns = FindX(eq, false, m)
-            if(tAns.result == 'nosol'){
-              // swapping
-              tAns = FindX(eq, true, m)
-            }
-            if(tAns.result == 'solved'){
-              solved = true
-              a.push({
-                w: tAns.answerNumeric,
-                x: tAns.ansX,
-                y: tAns.ansY,
-              })
-            }
-            ans = tAns
-          }
+          if(ans.result == 'solved') solved = true
+          
           if(solved){
-            outputContainer.innerHTML = ans.ans
             var can = document.createElement('canvas')
             var ctx = can.getContext('2d')
             var w = can.width = 600
@@ -152,13 +128,14 @@
             can.style.marginTop = '40px'
             can.style.transform = 'translateX(-50%)'
             ctx.fillStyle = '#000'
-            
             var t = 0
             var S = Math.sin
             var C = Math.cos
+            var w = can.width
+            var h = can.height
+            outputContainer.innerHTML = ans.ans
+            
             const Draw = () => {
-              var w = can.width
-              var h = can.height
               ctx.fillStyle = '#000'
               ctx.fillRect(0,0,w,h)
               
@@ -201,6 +178,109 @@
                 }
                 if(!((i+0)%5)) {
                   ctx.fillText(i-10+Math.round(ofy+.5), fs, Y-fs*1.33)
+                }
+              }
+              
+              var cursorMag = .25
+              var cw = cursor.width * cursorMag
+              var ch = cursor.height * cursorMag
+              ctx.drawImage(cursor,
+                  (15+ans.ansX)*res + ofx * res - cw/2,
+                  (10-ans.ansY)*res + ofy * res - ch/2,
+                  cw, ch)
+              
+              t += 1/60
+              requestAnimationFrame(Draw)
+            }
+            Draw()
+            outputContainer.appendChild(can)
+
+            outputContainer.style.display = 'inline-block'
+            outputContainer.style.height = '500px'
+          }else{
+            outputContainer.style.display = 'none'
+          }
+        }else{
+          var tAns, tAns, a=[], solved = false
+          for(var m = -10; m<10; m+=.1){
+            tAns = FindX(eq, false, m)
+            if(tAns.result == 'nosol'){
+              // swapping
+              tAns = FindX(eq, true, m)
+            }
+            if(tAns.result == 'solved'){
+              solved = true
+              a.push({
+                w: tAns.answerNumeric,
+                x: tAns.ansX,
+                y: tAns.ansY,
+              })
+            }
+            ans = tAns
+          }
+          if(solved){
+            outputContainer.innerHTML = ans.ans
+            var can = document.createElement('canvas')
+            var ctx = can.getContext('2d')
+            var w = can.width = 600
+            var h = can.height = 400
+            can.style.width = w + 'px'
+            can.style.height = h + 'px'
+            //can.style.border = '1px solid red'
+            can.style.position = 'absolute'
+            can.style.left = '50%'
+            can.style.marginTop = '40px'
+            can.style.transform = 'translateX(-50%)'
+            ctx.fillStyle = '#000'
+            var t = 0
+            var S = Math.sin
+            var C = Math.cos
+            var w = can.width
+            var h = can.height
+            
+            const Draw = () => {
+              ctx.fillStyle = '#000'
+              ctx.fillRect(0,0,w,h)
+              
+              ctx.lineWidth = 1
+              ctx.fillStyle = '#cff'
+              ctx.textAlign = 'center'
+              var fs = 12
+              ctx.font = fs + 'px monospace'
+              var res = 20
+              var ofx = Math.min(20, Math.max(-20, (S(t/2) * 16)))/8
+              var ofy = Math.min(20, Math.max(-20, (C(t/2) * 16)))/8
+              var X = -15*res
+              var Y = -10*res
+              ctx.strokeStyle = '#ff0'
+              ctx.beginPath()
+              ctx.lineTo(w+X+ofx*res, 0)
+              ctx.lineTo(w+X+ofx*res, h)
+              ctx.stroke()
+              ctx.beginPath()
+              ctx.lineTo(0, h+Y+ofy*res)
+              ctx.lineTo(w, h+Y+ofy*res)
+              ctx.stroke()
+              ctx.strokeStyle = '#fff4'
+              for(var i = 0; i < w; i ++){
+                X = i*res + ((ofx+1e8)%1) * res
+                Y = i*res + ((ofy+1e8)%1) * res
+                
+                ctx.beginPath()
+                ctx.lineTo(X, 0)
+                ctx.lineTo(X, h)
+                ctx.stroke()
+                
+                ctx.beginPath()
+                ctx.lineTo(0, Y)
+                ctx.lineTo(w, Y)
+                ctx.stroke()
+
+                if(!((i+0)%5)) {
+                  ctx.fillText(i-15-Math.round(ofx-.5), X, h-fs*1.33)
+                }
+                if(!((i+0)%5)) {
+                  ctx.fillText(-i-10+Math.round(ofy+.5), fs, Y-fs*1.33)
                 }
               }
               
