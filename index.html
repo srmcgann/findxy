@@ -345,7 +345,9 @@
             return {
               ansX: Math.round(eval(x)*1e8)/1e8,
               ansY: Math.round(eval(y)*1e8)/1e8,
-              diff: left - right
+              diff: left == Infinity ||
+                    right == Infinity ?
+                    Infinity : left - right
             }
             //return { ansX: '',
             //        diff: '',
